@@ -9,6 +9,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.util.List;
+import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -24,6 +25,7 @@ public class VentanaCafeteria extends JFrame {
 
     private final CalculadoraDescuento calculadora;
     private final Pedido pedido = new Pedido();
+    private Consumer<ResultadoDescuento> alCalcular = resultado -> { };
 
     private final JComboBox<Producto> comboProductos = new JComboBox<>();
     private final JTextField campoMonto = new JTextField();
@@ -38,7 +40,7 @@ public class VentanaCafeteria extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setContentPane(crearPanelPrincipal());
         registrarEventos();
-        pack();
+        setSize(780, 540);
         setLocationRelativeTo(null);
     }
 
@@ -62,6 +64,8 @@ public class VentanaCafeteria extends JFrame {
         panelSuperior.add(panelFormulario, BorderLayout.CENTER);
 
         areaResultado.setEditable(false);
+        areaResultado.setLineWrap(true);
+        areaResultado.setWrapStyleWord(true);
         areaResultado.setFont(new Font("Monospaced", Font.PLAIN, 13));
         JScrollPane scroll = new JScrollPane(areaResultado);
         scroll.setBorder(BorderFactory.createTitledBorder("Resultado y mensajes"));
@@ -81,6 +85,10 @@ public class VentanaCafeteria extends JFrame {
         botonCalcular.addActionListener(e -> calcularDescuento());
         campoMonto.addActionListener(e -> calcularDescuento());
         botonNuevo.addActionListener(e -> nuevoPedido());
+    }
+
+    public void setAlCalcular(Consumer<ResultadoDescuento> alCalcular) {
+        this.alCalcular = alCalcular;
     }
 
     public void cargarProductos(List<Producto> productos) {
@@ -115,6 +123,7 @@ public class VentanaCafeteria extends JFrame {
             double monto = Double.parseDouble(texto.replace(",", "."));
             ResultadoDescuento resultado = calculadora.calcular(monto);
             mostrarResultado(resultado);
+            alCalcular.accept(resultado);
         } catch (NumberFormatException e) {
             mostrarMensaje("Error: el monto \"" + texto + "\" no es un número válido.");
         } catch (IllegalArgumentException e) {
