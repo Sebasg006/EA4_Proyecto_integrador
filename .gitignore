@@ -1,0 +1,7 @@
+out/
+*.db
+.DS_Store
+*.zip
+*.docx
+.gen*
+.toc*
