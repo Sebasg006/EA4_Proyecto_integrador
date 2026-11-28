@@ -10,7 +10,7 @@ public class CalculadoraDescuento {
 
     public ResultadoDescuento calcular(double total) {
         if (total < 0) {
-            throw new IllegalArgumentException("El monto no puede ser negativo.");
+            throw new IllegalArgumentException("el monto no puede ser negativo.");
         }
         double descuento = regla.calcularDescuento(total);
         return new ResultadoDescuento(total, descuento, total - descuento);

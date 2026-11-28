@@ -25,6 +25,6 @@ public class Comida extends Producto {
 
     @Override
     public String getTipo() {
-        return paraLlevar ? "Comida para llevar" : "Comida";
+        return paraLlevar ? "cmida para llevar" : "Comida";
     }
 }
