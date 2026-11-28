@@ -1,0 +1,102 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+package modelo {
+  abstract class Producto {
+    - nombre : String
+    - precioBase : double
+    # Producto(nombre : String, precioBase : double)
+    + getNombre() : String
+    + getPrecioBase() : double
+    + {abstract} calcularPrecio() : double
+    + {abstract} getTipo() : String
+    + toString() : String
+  }
+
+  class Bebida {
+    - tamano : String
+    + Bebida(nombre : String, precioBase : double, tamano : String)
+    + getTamano() : String
+    + calcularPrecio() : double
+    + getTipo() : String
+  }
+
+  class Comida {
+    - paraLlevar : boolean
+    + Comida(nombre : String, precioBase : double, paraLlevar : boolean)
+    + isParaLlevar() : boolean
+    + calcularPrecio() : double
+    + getTipo() : String
+  }
+
+  class Pedido {
+    - productos : List<Producto>
+    + agregarProducto(producto : Producto) : void
+    + calcularTotal() : double
+    + limpiar() : void
+  }
+
+  interface ReglaDescuento <<FunctionalInterface>> {
+    + calcularDescuento(total : double) : double
+  }
+
+  class ReglasDescuento {
+    + {static} POR_MONTO : ReglaDescuento
+    + {static} SIN_DESCUENTO : ReglaDescuento
+  }
+
+  class CalculadoraDescuento {
+    - regla : ReglaDescuento
+    + CalculadoraDescuento(regla : ReglaDescuento)
+    + calcular(total : double) : ResultadoDescuento
+  }
+
+  class ResultadoDescuento <<record>> {
+    + total : double
+    + descuento : double
+    + totalFinal : double
+  }
+}
+
+package vista {
+  class VentanaCafeteria {
+    - campoMonto : JTextField
+    - botonCalcular : JButton
+    - areaResultado : JTextArea
+    + cargarProductos(productos : List<Producto>) : void
+    + mostrarMensaje(mensaje : String) : void
+    + setAlCalcular(alCalcular : Consumer<ResultadoDescuento>) : void
+    - calcularDescuento() : void
+  }
+}
+
+package persistencia {
+  class RepositorioCafeteria {
+    - url : String
+    + inicializar() : void
+    + listarProductos() : List<Producto>
+    + guardarPedido(pedido : ResultadoDescuento) : int
+  }
+}
+
+package controlador {
+  class ControladorCafeteria {
+    + iniciar() : void
+    - conectarBaseDatos() : void
+    - guardarPedido(resultado : ResultadoDescuento) : void
+  }
+}
+
+Producto <|-- Bebida
+Producto <|-- Comida
+Pedido o-- "0..*" Producto
+ReglasDescuento ..> ReglaDescuento : <<lambda>>
+CalculadoraDescuento --> ReglaDescuento
+CalculadoraDescuento ..> ResultadoDescuento
+VentanaCafeteria --> CalculadoraDescuento
+VentanaCafeteria --> Pedido
+ControladorCafeteria --> VentanaCafeteria
+ControladorCafeteria --> RepositorioCafeteria
+RepositorioCafeteria ..> Producto
+VentanaCafeteria --|> JFrame
+@enduml
